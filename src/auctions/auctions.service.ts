@@ -513,16 +513,36 @@ export class AuctionsService implements OnModuleInit {
       dto.endsAt !== undefined;
     const termsTouched = priceTouched || timingTouched;
     let reschedule = false;
+    // A reserve change on a live lot, applied after the save below.
+    let liveReserve: number | null | undefined;
     if (termsTouched && a.status !== AuctionStatus.SCHEDULED) {
-      if (priceTouched) {
+      if (
+        dto.startingPriceUsd !== undefined ||
+        dto.shippingUsd !== undefined ||
+        dto.acceptedPayments !== undefined
+      ) {
         throw new BadRequestException(
-          'Price, reserve, shipping and payment options are locked once an auction is live.',
+          'Starting bid, shipping and payment options are locked once an auction is live.',
         );
+      }
+      // The reserve can still drop on a live lot, or rise before the first
+      // bid (Aaron, 2026-12-04, after lowering Tyranitar by hand).
+      if (dto.reservePriceUsd !== undefined) {
+        const current =
+          a.reservePriceUsd != null ? Number(a.reservePriceUsd) : null;
+        const next =
+          dto.reservePriceUsd != null ? round2(dto.reservePriceUsd) : null;
+        if (next !== current) {
+          this.checkLiveReserve(a, next);
+          liveReserve = next;
+        }
       }
       // A live lot nobody has bid on can still move its end (Nick,
       // 2026-11-17: Tyranitar from Dec 1 to Dec 5).
-      await this.moveLiveEnd(a, dto);
-      reschedule = true;
+      if (timingTouched) {
+        await this.moveLiveEnd(a, dto);
+        reschedule = true;
+      }
     } else if (termsTouched) {
       if (dto.acceptedPayments !== undefined) {
         this.assertPaymentsAvailable(dto.acceptedPayments);
@@ -561,11 +581,15 @@ export class AuctionsService implements OnModuleInit {
       }
     }
 
-    const saved = await this.auctionRepository.save(a);
+    let saved = await this.auctionRepository.save(a);
     if (reschedule) await this.scheduleAuctionJobs(saved.id, saved.endsAt);
     // Rescheduled to start now: same "bidding is open" email as the job.
     if (wasScheduled && saved.status === AuctionStatus.ACTIVE) {
       void this.notifications.notifyWatchersOpened(saved.id);
+    }
+    // Last, under a row lock, so the whole-entity save above can't undo it.
+    if (liveReserve !== undefined) {
+      saved = await this.applyLiveReserve(adminId, saved.id, liveReserve);
     }
     this.gateway.emitAuctionUpdate(saved.id, {
       type: 'auction.updated',
@@ -573,6 +597,140 @@ export class AuctionsService implements OnModuleInit {
     });
     this.logger.log(`Hermes auction ${id} updated by ${adminId}`);
     return saved;
+  }
+
+  /**
+   * Rules for a reserve change on a live lot. Bidders bid against the
+   * published reserve, so it may always come down (or go), but it can only
+   * go up before anyone has bid. Checked again under the lock when applied.
+   */
+  private checkLiveReserve(a: Auction, next: number | null): void {
+    if (a.status !== AuctionStatus.ACTIVE) {
+      throw new BadRequestException(
+        "This auction has closed, so its reserve can't change.",
+      );
+    }
+    if (next != null) {
+      const starting = Number(a.startingPriceUsd);
+      if (next < starting) {
+        throw new BadRequestException(
+          `The reserve can't be below the starting bid ($${starting.toFixed(2)}).`,
+        );
+      }
+      const current =
+        a.reservePriceUsd != null ? Number(a.reservePriceUsd) : null;
+      const raising = current == null || next > current;
+      if (raising && a.bidCount > 0) {
+        throw new BadRequestException(
+          current == null
+            ? "Someone has bid, so a reserve can't be added now."
+            : 'Someone has bid, so the reserve can only go down now.',
+        );
+      }
+    }
+  }
+
+  /**
+   * Writes a live lot's new reserve. When the leader's own max already
+   * covers it, the visible bid rises to the reserve (an automatic bid for the
+   * leader, as if the proxy had countered), so the lot sells at the close
+   * instead of failing the reserve with a max that was good enough.
+   */
+  private async applyLiveReserve(
+    adminId: string,
+    auctionId: string,
+    next: number | null,
+  ): Promise<Auction> {
+    const result = await this.withSerializableRetry(() =>
+      this.dataSource.transaction('SERIALIZABLE', async (manager) => {
+        const auctionRepo = manager.getRepository(Auction);
+        const bidRepo = manager.getRepository(AuctionBid);
+        const auction = await auctionRepo
+          .createQueryBuilder('a')
+          .setLock('pessimistic_write')
+          .where('a.id = :id', { id: auctionId })
+          .getOne();
+        if (!auction) throw new NotFoundException('Auction not found');
+        if (auction.endsAt.getTime() <= Date.now()) {
+          throw new BadRequestException(
+            "This auction has ended, so its reserve can't change.",
+          );
+        }
+        try {
+          this.checkLiveReserve(auction, next);
+        } catch (err) {
+          throw new BadRequestException(
+            `${(err as Error).message} The reserve was not changed.`,
+          );
+        }
+        const before = auction.reservePriceUsd;
+        auction.reservePriceUsd = next != null ? next.toFixed(2) : null;
+
+        let lifted: { from: number; to: number; leaderId: string } | null =
+          null;
+        const visible =
+          auction.currentBidUsd != null ? Number(auction.currentBidUsd) : null;
+        const leaderMax =
+          auction.proxyMaxUsd != null ? Number(auction.proxyMaxUsd) : null;
+        const leaderId = auction.currentLeaderUserId;
+        if (
+          next != null &&
+          leaderId &&
+          visible != null &&
+          leaderMax != null &&
+          visible < next &&
+          leaderMax >= next
+        ) {
+          const funding = await bidRepo.findOne({
+            where: { auctionId, userId: leaderId, isProxyAuto: false },
+            order: { createdAt: 'DESC' },
+          });
+          await bidRepo.save(
+            bidRepo.create({
+              auctionId,
+              userId: leaderId,
+              amountUsd: next.toFixed(2),
+              proxyMaxUsd: leaderMax.toFixed(2),
+              isProxyAuto: true,
+              fundingMethod: funding?.fundingMethod ?? 'card',
+              stripePaymentMethodId: funding?.stripePaymentMethodId ?? null,
+              cryptoWallet: funding?.cryptoWallet ?? null,
+            }),
+          );
+          auction.currentBidUsd = next.toFixed(2);
+          auction.bidCount += 1;
+          lifted = { from: visible, to: next, leaderId };
+        }
+        return {
+          auction: await auctionRepo.save(auction),
+          before,
+          lifted,
+        };
+      }),
+    );
+
+    const a = result.auction;
+    this.logger.log(
+      `Hermes auction ${a.id}: reserve ${result.before ?? 'none'} → ${a.reservePriceUsd ?? 'none'} by ${adminId}` +
+        (result.lifted
+          ? `; leader's max covers it, bid ${result.lifted.from.toFixed(2)} → ${result.lifted.to.toFixed(2)}`
+          : ''),
+    );
+    if (result.lifted) {
+      const leader = await this.userRepository.findOne({
+        where: { id: result.lifted.leaderId },
+        select: ['id', 'username'],
+      });
+      this.gateway.emitAuctionUpdate(a.id, {
+        type: 'bid.placed',
+        auctionId: a.id,
+        currentBidUsd: Number(a.currentBidUsd),
+        leader: maskHandle(leader?.username),
+        bidCount: a.bidCount,
+        endsAt: a.endsAt.toISOString(),
+      });
+    }
+    return a;
   }
 
   /**
