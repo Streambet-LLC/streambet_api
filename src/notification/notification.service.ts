@@ -230,7 +230,7 @@ export class NotificationService {
           : `${hostUrl}/auth/verify-email?token=${token}`;
 
         const emailData = {
-          subject: 'Activate Email',
+          subject: 'Verify your collectIQ email',
           toAddress: [user.email],
           params: {
             host,
@@ -344,7 +344,7 @@ export class NotificationService {
   }
 
   /**
-   * Send email for CardCade Pro subscription events
+   * Send email for collectIQ Pro subscription events
    */
   async sendProSubscriptionEmail(
     user: User,
@@ -356,13 +356,13 @@ export class NotificationService {
 
       const subject =
         event === 'activated'
-          ? 'Welcome to CardCade Pro! 🎉'
-          : 'CardCade Pro Subscription Cancelled';
+          ? 'Welcome to collectIQ Pro! 🎉'
+          : 'collectIQ Pro Subscription Cancelled';
 
       const message =
         event === 'activated'
-          ? `Hi ${user.username}, welcome to CardCade Pro! You now have access to exclusive items, 24-hour early access to new drops, and concierge support. Your ${plan} plan is now active.`
-          : `Hi ${user.username}, your CardCade Pro subscription has been cancelled. You will retain access until the end of your current billing period.`;
+          ? `Hi ${user.username}, welcome to collectIQ Pro! You now have access to exclusive items, 24-hour early access to new drops, and concierge support. Your ${plan} plan is now active.`
+          : `Hi ${user.username}, your collectIQ Pro subscription has been cancelled. You will retain access until the end of your current billing period.`;
 
       const emailType =
         event === 'activated'
@@ -392,7 +392,7 @@ export class NotificationService {
     try {
       if (!user.email || user.email.includes('@example.com')) return;
 
-      const subject = 'Your CardCade Pro Concierge Has Been Assigned!';
+      const subject = 'Your collectIQ Pro Concierge Has Been Assigned!';
       const message = `Your concierge is ${conciergeName} and they will be reaching out shortly!`;
 
       await this.queueService.addEmailJob(

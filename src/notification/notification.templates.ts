@@ -93,7 +93,7 @@ export const NOTIFICATION_TEMPLATE = {
       `Round Complete - Click to see if you won...`,
   },
   EMAIL_WELCOME: {
-    TITLE: () => `Welcome to CardCade!`,
+    TITLE: () => `Welcome to collectIQ!`,
   },
   EMAIL_PASSWORD_RESET: {
     TITLE: () => `Password Reset Request`,
