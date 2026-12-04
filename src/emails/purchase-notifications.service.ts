@@ -58,7 +58,7 @@ export class PurchaseNotificationsService {
         recipientEmail =
           this.configService.get<string>('ADMIN_EMAIL') ||
           'contact@cardcade.fun';
-        recipientName = 'CardCade Admin';
+        recipientName = 'collectIQ Admin';
         markShippedUrl = isInPerson
           ? undefined
           : `${frontendUrl}/admin/prizes/redemptions?orderId=${order.id}`;
@@ -159,7 +159,7 @@ export class PurchaseNotificationsService {
         'http://localhost:3000',
       );
 
-      let sellerName = 'CardCade';
+      let sellerName = 'collectIQ';
       if (prize.createdBy) {
         const seller = await this.userRepository.findOne({
           where: { id: prize.createdBy },
@@ -225,7 +225,7 @@ export class PurchaseNotificationsService {
         recipientEmail =
           this.configService.get<string>('ADMIN_EMAIL') ||
           'contact@cardcade.fun';
-        recipientName = 'CardCade Admin';
+        recipientName = 'collectIQ Admin';
         markShippedUrl = isInPerson
           ? undefined
           : `${frontendUrl}/admin/prizes/redemptions?orderId=${order.id}`;
@@ -288,7 +288,7 @@ export class PurchaseNotificationsService {
         recipientEmail =
           this.configService.get<string>('ADMIN_EMAIL') ||
           'contact@cardcade.fun';
-        recipientName = 'CardCade Admin';
+        recipientName = 'collectIQ Admin';
       } else {
         const seller = await this.userRepository.findOne({
           where: { id: prize.createdBy },

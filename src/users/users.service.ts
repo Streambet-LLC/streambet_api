@@ -58,7 +58,7 @@ export class UsersService {
   ) {}
 
   /**
-   * Notify the CardCade admin inbox that a new seller has completed
+   * Notify the collectIQ admin inbox that a new seller has completed
    * the in-app questionnaire and been auto-promoted. Stripe Connect
    * onboarding is tracked separately and may still be pending.
    */
@@ -81,7 +81,7 @@ export class UsersService {
       await this.queueService.addEmailJob(
         {
           toAddress: [adminEmail],
-          subject: `New CardCade seller: ${user.username}`,
+          subject: `New collectIQ seller: ${user.username}`,
           params: {
             username: user.username || '',
             email: user.email || '',
