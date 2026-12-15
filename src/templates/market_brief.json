@@ -1,0 +1,51 @@
+{
+  "id": "http://streambet.com/email-standard-schema#",
+  "$schema": "http://json-schema.org/schema#",
+  "type": "object",
+  "properties": {
+    "params": {
+      "type": "object",
+      "required": ["dateLabel", "headline", "bullets", "markets", "dataNotes", "siteLink"],
+      "properties": {
+        "dateLabel": {
+          "type": "string",
+          "description": "The brief's day, e.g. 'Monday, December 14'"
+        },
+        "headline": {
+          "type": "string",
+          "description": "The single biggest takeaway across all markets"
+        },
+        "bullets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "2-4 short takeaways, most important first"
+        },
+        "markets": {
+          "type": "array",
+          "description": "One row per market, hottest first",
+          "items": {
+            "type": "object",
+            "required": ["label", "heat", "change", "changeColor", "takeaway"],
+            "properties": {
+              "label": { "type": "string" },
+              "heat": { "type": "string", "description": "0-100 heat index, or a dash" },
+              "change": { "type": "string", "description": "Signed change since yesterday, or empty" },
+              "changeColor": { "type": "string", "description": "Hex color for the change" },
+              "takeaway": { "type": "string" }
+            }
+          }
+        },
+        "dataNotes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Data-quality caveats"
+        },
+        "siteLink": {
+          "type": "string",
+          "description": "Link to the analytics Market tab"
+        }
+      }
+    }
+  },
+  "required": ["params"]
+}

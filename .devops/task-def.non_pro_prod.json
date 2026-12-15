@@ -169,6 +169,10 @@
           "valueFrom": "/cardcade/non_pro_prod/ADMIN_EMAIL"
         },
         {
+          "name": "MARKET_BRIEF_EMAILS",
+          "valueFrom": "/cardcade/non_pro_prod/MARKET_BRIEF_EMAILS"
+        },
+        {
           "name": "AWS_SMTP_REGION",
           "valueFrom": "/cardcade/non_pro_prod/AWS_SMTP_REGION"
         },

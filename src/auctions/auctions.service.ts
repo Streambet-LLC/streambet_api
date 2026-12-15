@@ -1237,6 +1237,8 @@ export class AuctionsService implements OnModuleInit {
                 isLeader && a.proxyMaxUsd
                   ? Number(a.proxyMaxUsd)
                   : (mine?.max ?? null),
+              /** The leader chose "pay the reserve" (only the leader's choice counts). */
+              paysReserve: isLeader && a.proxyMeetsReserve,
               fundingMethod: mine?.funding ?? null,
               escrowUsd: viewerDeposits.get(a.id) ?? null,
               isWatching: viewerWatching.has(a.id),
@@ -1636,29 +1638,56 @@ export class AuctionsService implements OnModuleInit {
         const leaderProxy =
           auction.proxyMaxUsd != null ? Number(auction.proxyMaxUsd) : null;
         const previousLeaderId = auction.currentLeaderUserId;
+        const meetReserve = !!dto.meetReserve;
+        const reserve =
+          auction.reservePriceUsd != null
+            ? Number(auction.reservePriceUsd)
+            : null;
+        // "Pay the reserve": a leader who chose it and whose max covers the
+        // reserve is shown at the reserve, so the close sells them the lot.
+        const withReserve = (visible: number, max: number, meets: boolean) =>
+          meets && reserve !== null && max >= reserve && visible < reserve
+            ? reserve
+            : visible;
         const row = (fields: Partial<AuctionBid>) =>
           bidRepo.create({
             auctionId: auction.id,
             userId,
             isProxyAuto: false,
+            meetReserve,
             ...funding,
             ...fields,
           });
 
-        // Leader raising their own max: visible price doesn't move.
+        // Leader raising their own max: the visible price only moves if
+        // they now pay the reserve.
         if (previousLeaderId === userId) {
-          if (leaderProxy !== null && proxyMax <= leaderProxy) {
+          // Same max is fine when all they're doing is turning on "pay the reserve".
+          const turningOnReserve =
+            meetReserve && !auction.proxyMeetsReserve && reserve !== null;
+          if (
+            leaderProxy !== null &&
+            (proxyMax < leaderProxy ||
+              (proxyMax === leaderProxy && !turningOnReserve))
+          ) {
             throw new BadRequestException(
               `Your new max must be higher than your current max ($${leaderProxy.toFixed(2)}).`,
             );
           }
+          const visible = withReserve(
+            currentVisible ?? start,
+            proxyMax,
+            meetReserve,
+          );
           const bid = await bidRepo.save(
             row({
-              amountUsd: (currentVisible ?? start).toFixed(2),
+              amountUsd: visible.toFixed(2),
               proxyMaxUsd: proxyMax.toFixed(2),
             }),
           );
+          auction.currentBidUsd = visible.toFixed(2);
           auction.proxyMaxUsd = proxyMax.toFixed(2);
+          auction.proxyMeetsReserve = meetReserve;
           auction.bidCount += 1;
           return {
             auction: await auctionRepo.save(auction),
@@ -1708,6 +1737,12 @@ export class AuctionsService implements OnModuleInit {
           autoCounter = leaderProxy;
         }
 
+        const leaderMeets =
+          newLeaderId === userId ? meetReserve : auction.proxyMeetsReserve;
+        newVisible = withReserve(newVisible, newProxy, leaderMeets);
+        // A holding leader's auto-bid is the (possibly lifted) visible price.
+        if (newLeaderId === previousLeaderId) autoCounter = newVisible;
+
         const bid = await bidRepo.save(
           row({
             amountUsd: (newLeaderId === userId ? newVisible : proxyMax).toFixed(
@@ -1732,6 +1767,7 @@ export class AuctionsService implements OnModuleInit {
               amountUsd: autoCounter.toFixed(2),
               proxyMaxUsd: (leaderProxy ?? autoCounter).toFixed(2),
               isProxyAuto: true,
+              meetReserve: auction.proxyMeetsReserve,
               fundingMethod: prevFunding?.fundingMethod ?? 'card',
               stripePaymentMethodId: prevFunding?.stripePaymentMethodId ?? null,
               cryptoWallet: prevFunding?.cryptoWallet ?? null,
@@ -1742,6 +1778,7 @@ export class AuctionsService implements OnModuleInit {
         auction.currentBidUsd = newVisible.toFixed(2);
         auction.currentLeaderUserId = newLeaderId;
         auction.proxyMaxUsd = newProxy.toFixed(2);
+        auction.proxyMeetsReserve = leaderMeets;
         auction.bidCount += autoCounter !== null ? 2 : 1;
         return {
           auction: await auctionRepo.save(auction),

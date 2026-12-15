@@ -265,6 +265,13 @@ export class Auction extends BaseEntity {
   })
   proxyMaxUsd: string | null;
 
+  /**
+   * The current leader chose "pay the reserve": while their max covers the
+   * reserve, the visible bid is at least the reserve, so the lot sells.
+   */
+  @Column({ type: 'boolean', name: 'proxy_meets_reserve', default: false })
+  proxyMeetsReserve: boolean;
+
   @Column({ type: 'integer', name: 'bid_count', default: 0 })
   bidCount: number;
 

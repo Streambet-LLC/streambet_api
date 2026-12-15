@@ -58,6 +58,10 @@ import { MarketEngagementPoint } from './entities/market-engagement-point.entity
 import { MarketEngagementService } from './market-engagement.service';
 import { MarketEngagementController } from './market-engagement.controller';
 import { UsersModule } from '../users/users.module';
+import { EmailsModule } from '../emails/email.module';
+import { MarketBrief } from './entities/market-brief.entity';
+import { MarketBriefService } from './market-brief.service';
+import { MarketBriefController } from './market-brief.controller';
 
 /**
  * Analytics-only admin module. The marketplace data-integration (collector
@@ -92,7 +96,9 @@ import { UsersModule } from '../users/users.module';
       MarketHeatPoint,
       MarketTaxonomyNode,
       MarketEngagementPoint,
+      MarketBrief,
     ]),
+    EmailsModule,
     // forwardRef: UsersModule → PrizeModule → … → AuctionsModule → AdminModule
     // is a cycle, so a plain import is still undefined here at boot.
     forwardRef(() => UsersModule),
@@ -108,10 +114,12 @@ import { UsersModule } from '../users/users.module';
     MarketHeatController,
     MarketTaxonomyController,
     MarketEngagementController,
+    MarketBriefController,
   ],
   providers: [
     CrmService,
     MarketHeatService,
+    MarketBriefService,
     MarketTaxonomyService,
     MarketEngagementService,
     SellerInventoryService,

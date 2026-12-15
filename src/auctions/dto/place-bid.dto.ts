@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsIn,
   IsNumber,
   IsOptional,
@@ -35,6 +36,14 @@ export class PlaceBidDto {
   @IsString()
   @Matches(/^pm_[A-Za-z0-9]+$/)
   stripePaymentMethodId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Pay the reserve: when this max covers the reserve, the bid goes up to the reserve so the lot sells even if nobody bids it up.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  meetReserve?: boolean;
 }
 
 export class PaymentSetupDto {

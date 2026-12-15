@@ -194,5 +194,9 @@ export default registerAs('email', () => ({
       templatePath: './src/templates/price_alert.ejs',
       schemaPath: './src/templates/price_alert.json',
     },
+    market_brief: {
+      templatePath: './src/templates/market_brief.ejs',
+      schemaPath: './src/templates/market_brief.json',
+    },
   },
 }));

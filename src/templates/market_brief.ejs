@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Market brief</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    </style>
+  </head>
+
+  <body
+    style="margin: 0; padding: 0; background-color: #000000; font-family: 'Inter', sans-serif; color: #ffffff"
+  >
+    <table
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #000000; margin: 0; padding: 0; width: 100%"
+    >
+      <tr>
+        <td>
+          <div style="max-width: 100%; margin: 0 auto; padding: 32px 16px">
+            <!-- Wordmark (matches price_alert). -->
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 28px">
+              <tr>
+                <td align="center">
+                  <span
+                    style="font-family: 'Inter', Arial, sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; color: #ffffff"
+                    >collect<span style="color: #b4ff39">IQ</span></span
+                  >
+                </td>
+              </tr>
+            </table>
+
+            <div
+              style="background-color: #181818; border-radius: 16px; border: 1px solid #2c2c2c; padding: 28px; max-width: 640px; width: 100%; box-sizing: border-box; margin: 0 auto"
+            >
+              <p
+                style="margin: 0 0 6px; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase; color: #9ca3af"
+              >
+                Market brief · <%= params.dateLabel %>
+              </p>
+              <p style="margin: 0 0 18px; font-size: 21px; line-height: 1.35; font-weight: 700; color: #ffffff">
+                <%= params.headline %>
+              </p>
+
+              <% if (params.bullets.length) { %>
+              <ul style="margin: 0 0 22px; padding-left: 18px; color: #e5e7eb; font-size: 15px; line-height: 1.55">
+                <% params.bullets.forEach(function (b) { %>
+                <li style="margin-bottom: 6px"><%= b %></li>
+                <% }) %>
+              </ul>
+              <% } %>
+
+              <!-- One row per market, as a table so Outlook keeps the columns. -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 22px">
+                <% params.markets.forEach(function (m) { %>
+                <tr>
+                  <td
+                    valign="top"
+                    style="padding: 10px 12px 10px 0; border-top: 1px solid #2c2c2c; width: 64px; white-space: nowrap"
+                  >
+                    <span style="font-size: 20px; font-weight: 700; color: #ffffff"><%= m.heat %></span>
+                    <% if (m.change) { %>
+                    <span style="font-size: 12px; font-weight: 600; color: <%= m.changeColor %>"
+                      ><%= m.change %></span
+                    >
+                    <% } %>
+                  </td>
+                  <td valign="top" style="padding: 10px 0; border-top: 1px solid #2c2c2c">
+                    <span style="display: block; font-size: 14px; font-weight: 600; color: #ffffff"
+                      ><%= m.label %></span
+                    >
+                    <span style="display: block; font-size: 13px; line-height: 1.5; color: #9ca3af"
+                      ><%= m.takeaway %></span
+                    >
+                  </td>
+                </tr>
+                <% }) %>
+              </table>
+
+              <% if (params.dataNotes.length) { %>
+              <div
+                style="margin: 0 0 22px; padding: 12px 14px; border-radius: 10px; background-color: #1f1a0a; border: 1px solid #4a3b0f"
+              >
+                <p style="margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #fbbf24">Data checks</p>
+                <% params.dataNotes.forEach(function (n) { %>
+                <p style="margin: 0 0 4px; font-size: 12px; line-height: 1.5; color: #fcd34d"><%= n %></p>
+                <% }) %>
+              </div>
+              <% } %>
+
+              <table cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-radius: 10px; background-color: #b4ff39" align="center">
+                    <a
+                      href="<%= params.siteLink %>"
+                      style="display: inline-block; padding: 12px 24px; font-size: 15px; font-weight: 600; color: #000000; text-decoration: none"
+                      >Open analytics</a
+                    >
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 22px 0 0; font-size: 11px; line-height: 1.6; color: #6b7280">
+                Heat is a 0-100 index built from eBay listings (100 = hottest reading on record); the change is
+                since yesterday. You're getting this because you're on the admin market-brief list.
+              </p>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
