@@ -4699,7 +4699,7 @@ export class PrizeService implements OnModuleInit {
         'http://localhost:3000',
       );
       let recipientEmail =
-        this.configService.get<string>('ADMIN_EMAIL') || 'contact@cardcade.fun';
+        this.configService.get<string>('ADMIN_EMAIL') || 'contact@collectiqapp.xyz';
       let subject = `💰 New Offer: ${prize.name}`;
       let reviewUrl = `${frontendUrl}/admin/prizes/redemptions?orderId=${saved.id}`;
       let portalLabel = 'admin panel';

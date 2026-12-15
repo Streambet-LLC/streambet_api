@@ -57,7 +57,7 @@ export class PurchaseNotificationsService {
       if (!prize.createdBy) {
         recipientEmail =
           this.configService.get<string>('ADMIN_EMAIL') ||
-          'contact@cardcade.fun';
+          'contact@collectiqapp.xyz';
         recipientName = 'collectIQ Admin';
         markShippedUrl = isInPerson
           ? undefined
@@ -224,7 +224,7 @@ export class PurchaseNotificationsService {
       if (!prize.createdBy) {
         recipientEmail =
           this.configService.get<string>('ADMIN_EMAIL') ||
-          'contact@cardcade.fun';
+          'contact@collectiqapp.xyz';
         recipientName = 'collectIQ Admin';
         markShippedUrl = isInPerson
           ? undefined
@@ -287,7 +287,7 @@ export class PurchaseNotificationsService {
       if (!prize.createdBy) {
         recipientEmail =
           this.configService.get<string>('ADMIN_EMAIL') ||
-          'contact@cardcade.fun';
+          'contact@collectiqapp.xyz';
         recipientName = 'collectIQ Admin';
       } else {
         const seller = await this.userRepository.findOne({

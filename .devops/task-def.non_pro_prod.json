@@ -52,7 +52,7 @@
         },
         {
           "name": "EBAY_DELETION_ENDPOINT",
-          "value": "https://api.cardcade.fun/api/webhook/ebay/account-deletion"
+          "value": "https://api.collectiqapp.xyz/api/webhook/ebay/account-deletion"
         },
         {
           "name": "MIXPANEL_TOKEN",

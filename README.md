@@ -106,7 +106,7 @@ Create `.env` in `streambet_api/streambet_api/`. The repo's `.env` already conta
 NODE_ENV=development
 PORT=3000
 CLIENT_URL=http://localhost:8080            # Frontend origin. NO trailing slash.
-APPLICATION_HOST=https://stag.cardcade.fun  # Used in some absolute-link emails
+APPLICATION_HOST=https://stag.collectiqapp.xyz  # Used in some absolute-link emails
 
 # Database (Postgres)
 DB_HOST=localhost
@@ -160,9 +160,9 @@ AWS_SMTP_PORT=465
 MAIL_SECURE=true
 MAIL_REQUIRE_TLS=true
 AWS_SMTP_REGION=us-east-1
-AWS_EMAIL_FROM=contact@cardcade.fun
+AWS_EMAIL_FROM=contact@collectiqapp.xyz
 MAIL_DEFAULT_NAME=CardCade
-MAIL_DEFAULT_EMAIL=contact@cardcade.fun
+MAIL_DEFAULT_EMAIL=contact@collectiqapp.xyz
 HOSTED=false
 
 # Coinflow (crypto on-ramp)
@@ -205,7 +205,7 @@ NEW_RELIC_APP_NAME=Streambet
 NEW_RELIC_LICENSE_KEY=...
 ```
 
-> ⚠️ **`CLIENT_URL` must not have a trailing slash.** The app concatenates paths directly (`${CLIENT_URL}/transactions?leave=...`), and React Router does not normalise `//`. A trailing slash will produce `https://cardcade.fun//transactions` → 404 in the browser.
+> ⚠️ **`CLIENT_URL` must not have a trailing slash.** The app concatenates paths directly (`${CLIENT_URL}/transactions?leave=...`), and React Router does not normalise `//`. A trailing slash will produce `https://collectiqapp.xyz//transactions` → 404 in the browser.
 
 ### Run
 
@@ -473,7 +473,7 @@ Production is deployed to **AWS ECS Fargate** behind an ALB. The container fetch
 
 …where `<KEY>` matches the env var name (e.g. `CLIENT_URL`, `STRIPE_SECRET_KEY`). Updating a parameter requires restarting the ECS task for the new value to take effect.
 
-> 🪤 **Watch out:** if `/cardcade/non_pro_prod/CLIENT_URL` ends in a `/`, every transactional URL will be `https://cardcade.fun//path` and React Router will 404 it.
+> 🪤 **Watch out:** if `/cardcade/non_pro_prod/CLIENT_URL` ends in a `/`, every transactional URL will be `https://collectiqapp.xyz//path` and React Router will 404 it.
 
 ### Image registry
 
@@ -553,7 +553,7 @@ npm run lint
 
 | Symptom | Likely cause |
 | --- | --- |
-| Email links return 404 in browser (e.g. `https://cardcade.fun//transactions`) | `CLIENT_URL` SSM param has a trailing slash. Fix the param, restart the ECS task. Already-sent emails are baked-in and stay broken. |
+| Email links return 404 in browser (e.g. `https://collectiqapp.xyz//transactions`) | `CLIENT_URL` SSM param has a trailing slash. Fix the param, restart the ECS task. Already-sent emails are baked-in and stay broken. |
 | Stripe Checkout success page 404s | Same — `success_url` is built from `CLIENT_URL`. Existing checkout sessions retain the old URL until they expire. |
 | `EAUTH` from SES on send | `AWS_SMTP_USER` / `AWS_SMTP_PASSWORD` are SMTP creds (generated from an IAM user), not raw IAM access keys. |
 | `RefreshTokenGuard` rejects a valid-looking refresh token | The token row was rotated by another login or `logout`. The client must re-authenticate. |
@@ -565,6 +565,6 @@ npm run lint
 
 ## Related
 
-- Frontend: [`streambet_web`](../../streambet_web) — React + Vite + Tailwind app at `cardcade.fun`.
+- Frontend: [`streambet_web`](../../streambet_web) — React + Vite + Tailwind app at `collectiqapp.xyz`.
 - Database guide: [src/database/README.md](./src/database/README.md)
 - TS conventions: [TYPESCRIPT-SAFETY.md](./TYPESCRIPT-SAFETY.md)

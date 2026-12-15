@@ -65,7 +65,7 @@ export class UsersService {
   private async notifyAdminOfNewSeller(user: User, shopName: string) {
     try {
       const adminEmail =
-        this.configService.get<string>('ADMIN_EMAIL') || 'contact@cardcade.fun';
+        this.configService.get<string>('ADMIN_EMAIL') || 'contact@collectiqapp.xyz';
       if (!adminEmail) return;
       if (user.email && user.email.indexOf('@example.com') !== -1) {
         return;

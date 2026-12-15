@@ -89,8 +89,8 @@ export class WaitlistService {
         (
           this.configService.get<string>('email.HOST_URL') ||
           this.configService.get<string>('APP_HOST_URL') ||
-          'https://cardcade.fun'
-        ).replace(/\/$/, '') || 'https://cardcade.fun';
+          'https://collectiqapp.xyz'
+        ).replace(/\/$/, '') || 'https://collectiqapp.xyz';
       await this.queueService.addEmailJob(
         {
           toAddress: [email],
