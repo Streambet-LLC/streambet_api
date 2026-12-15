@@ -165,6 +165,8 @@ export class AiService {
     /** Optional images (base64) for vision-grounded extraction. */
     images?: AiImage[];
     meta?: AiUsageMeta;
+    /** Thinking depth; omitted = the model's default. */
+    effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
   }): Promise<T> {
     const client = this.ensure();
     const content: Anthropic.MessageParam['content'] = opts.images?.length
@@ -180,12 +182,16 @@ export class AiService {
       ...(opts.system ? { system: opts.system } : {}),
       output_config: {
         format: { type: 'json_schema' as const, schema: opts.schema },
+        ...(opts.effort ? { effort: opts.effort } : {}),
       },
       messages: [{ role: 'user', content }],
     });
     const totals = ClaudeUsageService.newTotals();
     ClaudeUsageService.add(totals, res.usage);
     void this.usage.record(opts.meta, model, totals);
+    if (res.stop_reason === 'refusal' || res.stop_reason === 'max_tokens') {
+      throw new Error(`AI stopped early (${res.stop_reason}).`);
+    }
     const text = res.content
       .filter((b): b is Anthropic.TextBlock => b.type === 'text')
       .map((b) => b.text)

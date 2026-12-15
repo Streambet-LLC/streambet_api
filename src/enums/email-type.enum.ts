@@ -24,4 +24,5 @@ export enum EmailType {
   NewSellerSignup = 'new_seller_signup',
   WaitlistWelcome = 'waitlist_welcome',
   PriceAlert = 'price_alert',
+  MarketBrief = 'market_brief',
 }

@@ -28,6 +28,8 @@ const ENABLED_EMAIL_TYPES: ReadonlySet<string> = new Set([
   // Hermes Auctions is live: outbid / closing soon / won / payment needed /
   // lost / shipped / house "sold" notices all use this one template.
   EmailType.HermesAuctionNotice,
+  // Daily analytics brief, sent only to the admins in MARKET_BRIEF_EMAILS.
+  EmailType.MarketBrief,
 ]);
 
 @Injectable()
