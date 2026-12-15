@@ -55,6 +55,10 @@ export class AuctionBid {
   @Column({ type: 'boolean', name: 'is_proxy_auto', default: false })
   isProxyAuto: boolean;
 
+  /** Bidder ticked "pay the reserve": a max that covers it lifts the bid to it. */
+  @Column({ type: 'boolean', name: 'meet_reserve', default: false })
+  meetReserve: boolean;
+
   /** Snapshot of the saved Stripe PaymentMethod id at bid time (card / ach). */
   @Column({
     type: 'varchar',
